@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Birch Paper – Transfer Pricing Lab (Red Theme)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font + Chart.js -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #450a0a;
+      --bg-gradient: radial-gradient(circle at top, #b91c1c 0, #7f1d1d 45%, #450a0a 100%);
+      --panel: #1c1917;
+      --panel-alt: #111827;
+      --accent: #6366f1;          /* indigo for highlights */
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-alt: #22c55e;      /* emerald */
+      --accent-warm: #eab308;     /* amber */
+      --text-main: #f9fafb;
+      --text-muted: #fca5a5;
+      --border-subtle: #4b5563;
+      --border-strong: #fb7185;
+      --danger: #f97373;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.85);
+      --radius-xl: 22px;
+      --transition-fast: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto 52px auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      padding: 20px 22px;
+      border-radius: 24px;
+      background: linear-gradient(130deg, #7f1d1d, #450a0a, #1c1917);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(254, 226, 226, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: -120px;
+      background: radial-gradient(circle at top left, rgba(248, 250, 252,0.12), transparent 60%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .title-block {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 span.badge {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 226, 226, 0.5);
+      background: rgba(248, 113, 113, 0.25);
+      color: #fee2e2;
+      backdrop-filter: blur(6px);
+    }
+
+    .subtitle {
+      font-size: 0.86rem;
+      color: #fed7d7;
+      max-width: 540px;
+    }
+
+    .header-controls {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid rgba(254, 202, 202, 0.6);
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(24, 24, 27, 0.9);
+      color: var(--text-main);
+      transition:
+        background var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    button:hover {
+      background: rgba(239, 68, 68, 0.95);
+      border-color: #fee2e2;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(248, 113, 113, 0.55);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #f97373, #ef4444);
+      border-color: transparent;
+      color: #111827;
+      box-shadow: 0 18px 45px rgba(248, 113, 113, 0.7);
+    }
+
+    button.primary:hover {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    button.story {
+      background: linear-gradient(120deg, #22c55e, #16a34a);
+      border-color: transparent;
+      color: #022c22;
+      box-shadow: 0 18px 45px rgba(34, 197, 94, 0.7);
+    }
+
+    button.story:hover {
+      background: linear-gradient(120deg, #16a34a, #15803d);
+    }
+
+    button.stop {
+      background: rgba(127, 29, 29, 0.98);
+      border-color: rgba(254, 202, 202, 0.85);
+      color: #fee2e2;
+    }
+
+    button.stop:hover {
+      background: rgba(185, 28, 28, 0.98);
+    }
+
+    button.small {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr);
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-controls {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #1c1917, #111827);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 15px 18px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .panel:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.98);
+    }
+
+    .panel.highlight {
+      border-color: var(--accent-alt);
+      box-shadow:
+        0 0 0 1px rgba(34, 197, 94, 0.65),
+        0 22px 55px rgba(34, 197, 94, 0.2);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px dashed rgba(254, 226, 226, 0.8);
+      color: #fecaca;
+    }
+
+    .panel-subtitle {
+      font-size: 0.8rem;
+      color: #fecaca;
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 8px;
+      font-size: 0.77rem;
+      color: #fecaca;
+    }
+
+    .chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 202, 202, 0.7);
+      background: rgba(24, 24, 27, 0.9);
+    }
+
+    .chip strong {
+      color: #fed7aa;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 9px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) 1fr 0.9fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform 0.2s ease;
+    }
+
+    .input-row:hover {
+      border-color: rgba(248, 250, 252, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .input-label {
+      font-size: 0.8rem;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .input-label span.note {
+      font-size: 0.7rem;
+      color: #fecaca;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 226, 226, 0.9);
+      background: rgba(24, 24, 27, 0.95);
+      color: #fecaca;
+    }
+
+    .tag.internal {
+      border-color: rgba(248, 250, 252, 0.9);
+      background: rgba(248, 113, 113, 0.16);
+      color: #fee2e2;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f97373;
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      background: #020617;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #fecaca;
+      box-shadow: 0 0 0 1px rgba(248, 250, 252, 0.9);
+      background: #020617;
+    }
+
+    .section-label {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #fecaca;
+    }
+
+    .section-label span {
+      border-bottom: 1px solid rgba(248, 250, 252, 0.35);
+      padding-bottom: 2px;
+    }
+
+    .chart-wrapper {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 18px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      padding: 10px 10px 8px 10px;
+      margin-bottom: 16px;
+      height: 230px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .chart-header h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .chart-header span {
+      font-size: 0.78rem;
+      color: #fecaca;
+    }
+
+    .chart-wrapper canvas {
+      flex: 1;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 226, 226, 0.7);
+      background: rgba(24, 24, 27, 0.98);
+      color: #fecaca;
+    }
+
+    .pill.best {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde68a;
+    }
+
+    .results-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .summary-card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 18px;
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .summary-card.primary-card {
+      border-color: rgba(248, 250, 252, 0.9);
+      background: radial-gradient(circle at top, rgba(248, 250, 252, 0.12), #020617);
+    }
+
+    .summary-card-label {
+      color: #fecaca;
+      font-size: 0.74rem;
+    }
+
+    .summary-card-value {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .summary-card small {
+      font-size: 0.7rem;
+      color: #fecaca;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(254, 226, 226, 0.9);
+      background: rgba(24, 24, 27, 0.98);
+    }
+
+    .result-badge span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-alt);
+    }
+
+    .mode-select-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      background: #020617;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      min-width: 180px;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #fecaca;
+      box-shadow: 0 0 0 1px rgba(248, 250, 252, 0.9);
+    }
+
+    .story-panel {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7f1d1d, #450a0a);
+      border: 1px solid rgba(248, 250, 252, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .story-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .story-body {
+      font-size: 0.8rem;
+      color: #fee2e2;
+      line-height: 1.45;
+    }
+
+    .story-step-indicator {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.72rem;
+      color: #fecaca;
+    }
+
+    .divider {
+      height: 1px;
+      width: 100%;
+      background: radial-gradient(circle at center, rgba(254, 202, 202, 0.95), transparent);
+      margin: 10px 0;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.74rem;
+      color: #fecaca;
+      text-align: right;
+    }
+
+    .pulse {
+      animation: pulseGlow 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(248, 250, 252, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 16px rgba(248, 250, 252, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(248, 250, 252, 0);
+      }
+    }
+
+    /* Findings log */
+    .log-panel {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border: 1px solid rgba(75, 85, 99, 0.95);
+    }
+
+    .log-input {
+      width: 100%;
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      background: #020617;
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+
+    .log-input:focus {
+      outline: none;
+      border-color: #fecaca;
+      box-shadow: 0 0 0 1px rgba(248, 250, 252, 0.9);
+    }
+
+    .log-hint {
+      font-size: 0.72rem;
+      color: #fecaca;
+    }
+
+    .log-list {
+      list-style: none;
+      margin-top: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-text {
+      color: var(--text-main);
+    }
+
+    .log-meta {
+      font-size: 0.7rem;
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>
+          Birch Paper
+          <span class="badge">Transfer Pricing Lab</span>
+        </h1>
+        <div class="subtitle">
+          A red-zone playground for the Birch Paper case: move bids and cost drivers,
+          see which choice is best for <strong>Birch as a whole</strong> and how it
+          clashes with <strong>divisional incentives</strong>.
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="btnCase" title="Restore to original case numbers">
+          📦 Case Data
+        </button>
+        <button id="btnOptimal" class="primary" title="Glide to recommended optimal policy">
+          🌟 Optimal Policy
+        </button>
+        <button id="btnAuto" class="story" title="Let each slider sweep end-to-end">
+          🎬 Auto Pilot
+        </button>
+        <button id="btnStop" class="stop" title="Stop Auto Pilot">
+          ⏹ Stop
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT PANEL: INPUTS -->
+      <section class="panel" id="panel-inputs">
+        <div class="panel-header">
+          <div class="panel-title">
+            Controls & Bids
+            <span class="panel-pill">Interactive • Case driven</span>
+          </div>
+        </div>
+        <div class="panel-subtitle">
+          Change the numbers the way a manager would. All amounts are in
+          <strong>$ per 1,000 boxes</strong>. The right side reacts in real time.
+        </div>
+
+        <div class="chip-row">
+          <div class="chip"><strong>Internal:</strong> Thompson converting plant</div>
+          <div class="chip"><strong>External:</strong> West Paper &amp; Eire</div>
+          <div class="chip"><strong>Focus:</strong> Corporate cost & divisional profit</div>
+        </div>
+
+        <div class="section-label"><span>Bids to Northern</span></div>
+
+        <div class="input-grid" style="margin-top:6px;">
+          <div class="input-row">
+            <div class="input-label">
+              <span>Thompson internal quote</span>
+              <span class="note">Price Northern sees from the Thompson division</span>
+            </div>
+            <div class="tag internal">Internal quote</div>
+            <div class="summary-card-value" id="lblThompsonPriceDisplay"></div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>West Paper Co. bid</span>
+              <span class="note">External market price per 1,000 boxes</span>
+            </div>
+            <input id="westPrice" type="range" min="350" max="550" step="1" />
+            <input id="westPriceInput" type="number" />
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>Eire Papers bid</span>
+              <span class="note">Alternative external route via Eire</span>
+            </div>
+            <input id="eirePrice" type="range" min="350" max="550" step="1" />
+            <input id="eirePriceInput" type="number" />
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:12px;"><span>Internal cost structure</span></div>
+
+        <div class="input-grid" style="margin-top:6px;">
+          <div class="input-row">
+            <div class="input-label">
+              <span>Thompson out-of-pocket cost</span>
+              <span class="note">Total manufacturing cost, including materials</span>
+            </div>
+            <input id="thompsonOutOfPocket" type="range" min="300" max="500" step="1" />
+            <input id="thompsonOutOfPocketInput" type="number" />
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>Southern out-of-pocket (materials)</span>
+              <span class="note">True cash cost of liner + medium</span>
+            </div>
+            <input id="southernOutOfPocket" type="range" min="120" max="260" step="1" />
+            <input id="southernOutOfPocketInput" type="number" />
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>Southern transfer price to Thompson</span>
+              <span class="note">Internal price per 1,000 boxes to Thompson</span>
+            </div>
+            <input id="southernToThompsonPrice" type="range" min="200" max="350" step="1" />
+            <input id="southernToThompsonPriceInput" type="number" />
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>Thompson markup on cost (%)</span>
+              <span class="note">Full-cost + markup rule used for Northern</span>
+            </div>
+            <input id="thompsonMarkupPct" type="range" min="0" max="40" step="1" />
+            <input id="thompsonMarkupPctInput" type="number" />
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:12px;"><span>Eire route details</span></div>
+
+        <div class="input-grid" style="margin-top:6px;">
+          <div class="input-row">
+            <div class="input-label">
+              <span>Southern liner selling price (to Eire)</span>
+              <span class="note">Printed liner billed by Southern</span>
+            </div>
+            <input id="southernLinerSellPrice" type="range" min="50" max="150" step="1" />
+            <input id="southernLinerSellPriceInput" type="number" />
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>Southern liner out-of-pocket cost</span>
+              <span class="note">Actual liner cost for Eire arrangement</span>
+            </div>
+            <input id="southernLinerOutOfPocket" type="range" min="30" max="120" step="1" />
+            <input id="southernLinerOutOfPocketInput" type="number" />
+          </div>
+
+          <div class="input-row">
+            <div class="input-label">
+              <span>Thompson printing cost (Eire)</span>
+              <span class="note">Incremental printing cost for special box</span>
+            </div>
+            <input id="thompsonPrintingCost" type="range" min="0" max="60" step="1" />
+            <input id="thompsonPrintingCostInput" type="number" />
+          </div>
+        </div>
+
+        <div class="footer-note" style="text-align:left;">
+          Hint: slide West &amp; Eire bids first, then change the markup. The graphs will show why the case is famous.
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: ANALYSIS -->
+      <section class="panel" id="panel-analysis">
+        <div class="panel-header">
+          <div class="panel-title">
+            Visual Analysis
+            <span class="panel-pill">Corporate vs divisional</span>
+          </div>
+        </div>
+        <div class="panel-subtitle">
+          Charts on this side translate the raw numbers into a story: corporate cost,
+          Southern and Thompson profit, and Northern’s purchasing choice.
+        </div>
+
+        <div class="mode-select-row">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:0.78rem;color:#fecaca;">Transfer-pricing rule for Thompson</span>
+            <select id="transferMode">
+              <option value="full">Full-cost + markup (status quo)</option>
+              <option value="variable">Variable-cost-based (CMA recommended)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:0.78rem;color:#fecaca;">Cost driver used to pick “best” option</span>
+            <select id="driverSelect">
+              <option value="corporate">Corporate cost – Birch overall</option>
+              <option value="southern">Southern division profit</option>
+              <option value="thompson">Thompson division profit</option>
+            </select>
+          </div>
+
+          <div class="result-badge" id="lblNorthernDecision">
+            <span class="dot"></span>
+            <span>Northern currently prefers: <strong>–</strong></span>
+          </div>
+        </div>
+
+        <div class="chart-wrapper">
+          <div class="chart-header">
+            <div>
+              <h3>Corporate cost comparison</h3>
+              <span>True cost to Birch ($ per 1,000 boxes)</span>
+            </div>
+            <div class="pill-row">
+              <div class="pill best" id="pillBestOption">Best: –</div>
+              <div class="pill">Lower bar = better</div>
+            </div>
+          </div>
+          <canvas id="costChart"></canvas>
+        </div>
+
+        <div class="chart-wrapper">
+          <div class="chart-header">
+            <div>
+              <h3>Divisional profit snapshot</h3>
+              <span>Southern &amp; Thompson profit under each option</span>
+            </div>
+            <div class="pill-row">
+              <div class="pill">Pricing mode: <span id="lblModeName">Full-cost</span></div>
+              <div class="pill">Lens: ROI vs corporate</div>
+            </div>
+          </div>
+          <canvas id="profitChart"></canvas>
+        </div>
+
+        <div class="results-summary">
+          <div class="summary-card primary-card">
+            <div class="summary-card-label" id="lblDriverLabel">Corporate-optimal choice</div>
+            <div class="summary-card-value" id="lblBestOptionText">–</div>
+            <small id="lblBestOptionReason">
+              Based on the currently selected cost driver.
+            </small>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card-label">Internal corporate cost</div>
+            <div class="summary-card-value" id="lblInternalCost">–</div>
+            <small>Southern out-of-pocket + Thompson conversion cost.</small>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card-label">Cost penalty of buying outside</div>
+            <div class="summary-card-value" id="lblLossOutside">–</div>
+            <small>How much Birch overpays if it chooses West/Eire.</small>
+          </div>
+        </div>
+
+        <div class="story-panel">
+          <div class="story-step-indicator" id="storyStepIndicator">Auto Pilot: off</div>
+          <div class="story-title" id="storyTitle">Ready to run the demo</div>
+          <div class="story-body" id="storyBody">
+            Hit <strong>Auto Pilot</strong> and watch each slider sweep from one extreme to
+            the other while the graphs redraw themselves. Use <strong>Stop</strong> to
+            pause the demo mid-way.
+          </div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnHighlightCorporate" class="small">📉 Lean into corporate view</button>
+          <button id="btnHighlightDivisions" class="small">🏭 Highlight divisional conflict</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Findings log -->
+        <div class="log-panel">
+          <div class="panel-title" style="font-size:0.86rem;">CMA notebook</div>
+          <div class="panel-subtitle" style="font-size:0.78rem;margin-bottom:4px;color:#fecaca;">
+            Use this as a quick memory aid: jot down what happens at each scenario (case data,
+            optimal policy, extreme settings). Notes stay on this device only.
+          </div>
+          <textarea id="commentInput" rows="3" class="log-input"
+            placeholder="Example: At case data, corporate cost is lowest for internal ($288/1,000 boxes) but Northern defects to West because of full-cost pricing..."
+          ></textarea>
+          <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <button id="btnAddComment" class="small">➕ Add note</button>
+            <span class="log-hint">Stored in localStorage · private to this browser</span>
+          </div>
+          <ul id="commentList" class="log-list"></ul>
+        </div>
+
+        <div class="footer-note">
+          Internal sourcing from Thompson with a variable-cost-based transfer price minimises Birch’s true cost
+          and aligns behaviour with economics.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ------- DATA MODEL -------
+    const defaultData = {
+      westPrice: 430,
+      eirePrice: 432,
+      thompsonOutOfPocket: 400,
+      southernOutOfPocket: 168,
+      southernToThompsonPrice: 280,
+      thompsonMarkupPct: 20,
+      southernLinerSellPrice: 90,
+      southernLinerOutOfPocket: 54,
+      thompsonPrintingCost: 25,
+      recommendedMarkupPct: 10
+    };
+    let data = { ...defaultData };
+
+    // ------- ELEMENTS -------
+    const inputs = {
+      westPrice: document.getElementById("westPrice"),
+      westPriceInput: document.getElementById("westPriceInput"),
+      eirePrice: document.getElementById("eirePrice"),
+      eirePriceInput: document.getElementById("eirePriceInput"),
+      thompsonOutOfPocket: document.getElementById("thompsonOutOfPocket"),
+      thompsonOutOfPocketInput: document.getElementById("thompsonOutOfPocketInput"),
+      southernOutOfPocket: document.getElementById("southernOutOfPocket"),
+      southernOutOfPocketInput: document.getElementById("southernOutOfPocketInput"),
+      southernToThompsonPrice: document.getElementById("southernToThompsonPrice"),
+      southernToThompsonPriceInput: document.getElementById("southernToThompsonPriceInput"),
+      thompsonMarkupPct: document.getElementById("thompsonMarkupPct"),
+      thompsonMarkupPctInput: document.getElementById("thompsonMarkupPctInput"),
+      southernLinerSellPrice: document.getElementById("southernLinerSellPrice"),
+      southernLinerSellPriceInput: document.getElementById("southernLinerSellPriceInput"),
+      southernLinerOutOfPocket: document.getElementById("southernLinerOutOfPocket"),
+      southernLinerOutOfPocketInput: document.getElementById("southernLinerOutOfPocketInput"),
+      thompsonPrintingCost: document.getElementById("thompsonPrintingCost"),
+      thompsonPrintingCostInput: document.getElementById("thompsonPrintingCostInput"),
+      transferMode: document.getElementById("transferMode"),
+      driverSelect: document.getElementById("driverSelect")
+    };
+
+    const lblThompsonPriceDisplay = document.getElementById("lblThompsonPriceDisplay");
+    const lblNorthernDecision = document.getElementById("lblNorthernDecision");
+    const lblModeName = document.getElementById("lblModeName");
+    const lblBestOptionText = document.getElementById("lblBestOptionText");
+    const lblBestOptionReason = document.getElementById("lblBestOptionReason");
+    const lblInternalCost = document.getElementById("lblInternalCost");
+    const lblLossOutside = document.getElementById("lblLossOutside");
+    const pillBestOption = document.getElementById("pillBestOption");
+    const lblDriverLabel = document.getElementById("lblDriverLabel");
+
+    const panelInputs = document.getElementById("panel-inputs");
+    const panelAnalysis = document.getElementById("panel-analysis");
+
+    const storyTitle = document.getElementById("storyTitle");
+    const storyBody = document.getElementById("storyBody");
+    const storyStepIndicator = document.getElementById("storyStepIndicator");
+
+    const btnCase = document.getElementById("btnCase");
+    const btnOptimal = document.getElementById("btnOptimal");
+    const btnAuto = document.getElementById("btnAuto");
+    const btnStop = document.getElementById("btnStop");
+    const btnHighlightCorporate = document.getElementById("btnHighlightCorporate");
+    const btnHighlightDivisions = document.getElementById("btnHighlightDivisions");
+
+    const commentInput = document.getElementById("commentInput");
+    const commentList = document.getElementById("commentList");
+    const btnAddComment = document.getElementById("btnAddComment");
+
+    const numericKeys = [
+      "westPrice",
+      "eirePrice",
+      "thompsonOutOfPocket",
+      "southernOutOfPocket",
+      "southernToThompsonPrice",
+      "thompsonMarkupPct",
+      "southernLinerSellPrice",
+      "southernLinerOutOfPocket",
+      "thompsonPrintingCost"
+    ];
+
+    // ------- CHARTS -------
+    const costChart = new Chart(
+      document.getElementById("costChart").getContext("2d"),
+      {
+        type: "bar",
+        data: {
+          labels: ["Internal (Thompson)", "West", "Eire"],
+          datasets: [
+            {
+              label: "Corporate cost ($ per 1,000 boxes)",
+              data: [0, 0, 0],
+              borderWidth: 1.5,
+              borderRadius: 6,
+              backgroundColor: "rgba(248, 250, 252, 0.9)"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#fee2e2", font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) =>
+                  `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(0)}`
+              }
+            }
+          },
+          layout: { padding: { top: 4, bottom: 4, left: 4, right: 4 } },
+          scales: {
+            x: {
+              ticks: { color: "#fecaca", font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: "#fecaca",
+                font: { size: 10 },
+                callback: (v) => `$${v}`
+              },
+              grid: { color: "rgba(248, 250, 252, 0.25)" }
+            }
+          }
+        }
+      }
+    );
+
+    const profitChart = new Chart(
+      document.getElementById("profitChart").getContext("2d"),
+      {
+        type: "bar",
+        data: {
+          labels: ["Internal", "West", "Eire"],
+          datasets: [
+            {
+              label: "Southern profit ($ per 1,000 boxes)",
+              data: [0, 0, 0],
+              borderWidth: 1.5,
+              borderRadius: 6,
+              backgroundColor: "rgba(52, 211, 153, 0.9)"
+            },
+            {
+              label: "Thompson profit ($ per 1,000 boxes)",
+              data: [0, 0, 0],
+              borderWidth: 1.5,
+              borderRadius: 6,
+              backgroundColor: "rgba(251, 191, 36, 0.9)"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#fee2e2", font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) =>
+                  `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(0)}`
+              }
+            }
+          },
+          layout: { padding: { top: 4, bottom: 4, left: 4, right: 4 } },
+          scales: {
+            x: {
+              ticks: { color: "#fecaca", font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: "#fecaca",
+                font: { size: 10 },
+                callback: (v) => `$${v}`
+              },
+              grid: { color: "rgba(248, 250, 252, 0.25)" }
+            }
+          }
+        }
+      }
+    );
+
+    // ------- HELPERS -------
+    function fmtDollar(x) {
+      return `$${x.toFixed(0)} / 1,000 boxes`;
+    }
+
+    function setValueForKey(key, value) {
+      data[key] = value;
+      const r = inputs[key];
+      const n = inputs[key + "Input"];
+      if (r) r.value = value;
+      if (n) n.value = value;
+    }
+
+    function syncInputsFromState() {
+      numericKeys.forEach((k) => setValueForKey(k, data[k]));
+    }
+
+    function recalc() {
+      const conversionCost =
+        data.thompsonOutOfPocket - data.southernToThompsonPrice;
+      const internalCost = data.southernOutOfPocket + conversionCost;
+
+      const westCost = data.westPrice;
+      const eireCost =
+        data.eirePrice +
+        data.southernLinerOutOfPocket +
+        data.thompsonPrintingCost -
+        data.southernLinerSellPrice;
+
+      const mode = inputs.transferMode.value;
+      const fullPrice =
+        data.thompsonOutOfPocket * (1 + data.thompsonMarkupPct / 100);
+      const recPrice =
+        data.thompsonOutOfPocket *
+        (1 + defaultData.recommendedMarkupPct / 100);
+      const currentTransferPrice = mode === "full" ? fullPrice : recPrice;
+
+      lblModeName.textContent =
+        mode === "full" ? "Full-cost" : "Variable-cost";
+
+      const southernProfitInternal =
+        data.southernToThompsonPrice - data.southernOutOfPocket;
+      const thompsonProfitInternal =
+        currentTransferPrice - data.thompsonOutOfPocket;
+      const southernProfitEire =
+        data.southernLinerSellPrice - data.southernLinerOutOfPocket;
+
+      // Northern preference
+      let northernPref = "Internal (Thompson)";
+      let minPrice = currentTransferPrice;
+      if (data.westPrice < minPrice) {
+        minPrice = data.westPrice;
+        northernPref = "West Paper Co.";
+      }
+      if (data.eirePrice < minPrice) {
+        minPrice = data.eirePrice;
+        northernPref = "Eire Papers";
+      }
+      lblNorthernDecision.innerHTML =
+        `<span class="dot"></span><span>Northern currently prefers: <strong>${northernPref}</strong></span>`;
+
+      // Best per corporate cost
+      let bestCorporateLabel = "Internal (Thompson)";
+      let bestCorporateCost = internalCost;
+      if (westCost < bestCorporateCost) {
+        bestCorporateCost = westCost;
+        bestCorporateLabel = "West Paper Co.";
+      }
+      if (eireCost < bestCorporateCost) {
+        bestCorporateCost = eireCost;
+        bestCorporateLabel = "Eire Papers";
+      }
+
+      // Best per Southern profit
+      const southernOptions = [
+        { label: "Internal (Thompson)", value: southernProfitInternal },
+        { label: "West (no Southern)", value: 0 },
+        { label: "Eire route", value: southernProfitEire }
+      ].sort((a, b) => b.value - a.value);
+      const bestSouthern = southernOptions[0];
+
+      // Best per Thompson profit
+      const thompsonOptions = [
+        { label: "Internal (Thompson)", value: thompsonProfitInternal },
+        { label: "West (no Thompson)", value: 0 },
+        { label: "Eire (no Thompson)", value: 0 }
+      ].sort((a, b) => b.value - a.value);
+      const bestThompson = thompsonOptions[0];
+
+      const driver = inputs.driverSelect.value;
+      let bestLabel = bestCorporateLabel;
+      let reason = `Corporate cost is lowest here at ${fmtDollar(
+        bestCorporateCost
+      )}. Other options are more expensive for Birch overall.`;
+      lblDriverLabel.textContent = "Corporate-optimal choice";
+      if (driver === "southern") {
+        bestLabel = bestSouthern.label;
+        reason = `This option maximises Southern’s profit, roughly $${bestSouthern.value.toFixed(
+          0
+        )} per 1,000 boxes.`;
+        lblDriverLabel.textContent = "Best for Southern division";
+      } else if (driver === "thompson") {
+        bestLabel = bestThompson.label;
+        reason = `This option maximises Thompson’s profit, roughly $${bestThompson.value.toFixed(
+          0
+        )} per 1,000 boxes.`;
+        lblDriverLabel.textContent = "Best for Thompson division";
+      }
+
+      const minOutsideCost = Math.min(westCost, eireCost);
+      const lossOutside = minOutsideCost - internalCost;
+
+      lblThompsonPriceDisplay.textContent =
+        fmtDollar(currentTransferPrice) +
+        (mode === "full" ? " (full-cost)" : " (variable-cost)");
+
+      lblInternalCost.textContent = fmtDollar(internalCost);
+      lblBestOptionText.textContent = bestLabel;
+      lblBestOptionReason.textContent = reason;
+      lblLossOutside.textContent =
+        lossOutside > 0
+          ? `$${lossOutside.toFixed(0)} more / 1,000 boxes`
+          : "No loss vs outside";
+
+      pillBestOption.textContent = `Best: ${bestLabel}`;
+
+      costChart.data.datasets[0].data = [internalCost, westCost, eireCost];
+      costChart.update();
+
+      profitChart.data.datasets[0].data = [
+        southernProfitInternal,
+        0,
+        southernProfitEire
+      ];
+      profitChart.data.datasets[1].data = [thompsonProfitInternal, 0, 0];
+      profitChart.update();
+    }
+
+    function bindNumericPair(rangeEl, numberEl, key) {
+      rangeEl.addEventListener("input", () => {
+        setValueForKey(key, Number(rangeEl.value));
+        recalc();
+      });
+      numberEl.addEventListener("input", () => {
+        const v = Number(numberEl.value);
+        if (!isNaN(v)) {
+          setValueForKey(key, v);
+          recalc();
+        }
+      });
+    }
+
+    function animateToState(targetData, duration = 1000, onDone) {
+      const startData = { ...data };
+      const start = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const ease = t * t * (3 - 2 * t);
+        numericKeys.forEach((key) => {
+          const from = startData[key];
+          const to = targetData[key] ?? from;
+          const value = from + (to - from) * ease;
+          setValueForKey(key, value);
+        });
+        recalc();
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else if (onDone) {
+          onDone();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // ------- AUTO PILOT -------
+    let isAutoPilot = false;
+    let autoIndex = 0;
+
+    function getSliderMeta() {
+      return numericKeys.map((key) => {
+        const r = inputs[key];
+        return { key, min: Number(r.min), max: Number(r.max) };
+      });
+    }
+
+    function animateSingleSliderSweep(meta, duration, done) {
+      const { key, min, max } = meta;
+      const start = performance.now();
+      setValueForKey(key, min);
+
+      function frame(now) {
+        if (!isAutoPilot) return;
+        const t = Math.min(1, (now - start) / duration);
+        const ease = t * t * (3 - 2 * t);
+        const value = min + (max - min) * ease;
+        setValueForKey(key, value);
+        recalc();
+        if (t < 1 && isAutoPilot) {
+          requestAnimationFrame(frame);
+        } else if (done && isAutoPilot) {
+          done();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function startAutoPilot() {
+      if (isAutoPilot) return;
+      isAutoPilot = true;
+      storyTitle.textContent = "Auto Pilot in progress";
+      storyBody.innerHTML =
+        "Each slider will sweep end-to-end so you can see how sensitive the graphs are. Use the Stop button whenever you want to take over.";
+      storyStepIndicator.textContent = "Auto Pilot: on";
+      panelInputs.classList.add("pulse");
+      panelAnalysis.classList.add("pulse");
+
+      const metas = getSliderMeta();
+      autoIndex = 0;
+
+      function runNext() {
+        if (!isAutoPilot || autoIndex >= metas.length) {
+          stopAutoPilot();
+          return;
+        }
+        const meta = metas[autoIndex];
+        storyTitle.textContent = `Sweeping slider: ${meta.key}`;
+        storyBody.innerHTML =
+          "Watch how corporate cost and divisional profit react as this control moves from its minimum to maximum setting.";
+        storyStepIndicator.textContent = `Slider ${autoIndex + 1} of ${
+          metas.length
+        }`;
+
+        animateSingleSliderSweep(meta, 900, () => {
+          autoIndex++;
+          runNext();
+        });
+      }
+
+      runNext();
+    }
+
+    function stopAutoPilot() {
+      if (!isAutoPilot) {
+        storyStepIndicator.textContent = "Auto Pilot: off";
+        return;
+      }
+      isAutoPilot = false;
+      panelInputs.classList.remove("pulse");
+      panelAnalysis.classList.remove("pulse");
+      storyTitle.textContent = "Auto Pilot paused";
+      storyBody.innerHTML =
+        "You can now adjust sliders manually, restore case data, or run Auto Pilot again for another tour.";
+      storyStepIndicator.textContent = "Auto Pilot: off";
+    }
+
+    // ------- FINDINGS LOG -------
+    const NOTES_KEY = "birchCmaNotes_redTheme";
+    let notes = [];
+
+    function loadNotes() {
+      try {
+        const stored = localStorage.getItem(NOTES_KEY);
+        if (stored) notes = JSON.parse(stored);
+      } catch (e) {
+        notes = [];
+      }
+      renderNotes();
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      } catch (e) {}
+    }
+
+    function renderNotes() {
+      commentList.innerHTML = "";
+      [...notes].reverse().forEach((note) => {
+        const li = document.createElement("li");
+        li.className = "log-item";
+        li.innerHTML =
+          '<div class="log-text">' +
+          note.text +
+          '</div><div class="log-meta">' +
+          note.time +
+          "</div>";
+        commentList.appendChild(li);
+      });
+    }
+
+    function addNote() {
+      const text = commentInput.value.trim();
+      if (!text) return;
+      const now = new Date();
+      notes.push({ text, time: now.toLocaleString() });
+      commentInput.value = "";
+      saveNotes();
+      renderNotes();
+    }
+
+    // ------- INIT -------
+    bindNumericPair(inputs.westPrice, inputs.westPriceInput, "westPrice");
+    bindNumericPair(inputs.eirePrice, inputs.eirePriceInput, "eirePrice");
+    bindNumericPair(
+      inputs.thompsonOutOfPocket,
+      inputs.thompsonOutOfPocketInput,
+      "thompsonOutOfPocket"
+    );
+    bindNumericPair(
+      inputs.southernOutOfPocket,
+      inputs.southernOutOfPocketInput,
+      "southernOutOfPocket"
+    );
+    bindNumericPair(
+      inputs.southernToThompsonPrice,
+      inputs.southernToThompsonPriceInput,
+      "southernToThompsonPrice"
+    );
+    bindNumericPair(
+      inputs.thompsonMarkupPct,
+      inputs.thompsonMarkupPctInput,
+      "thompsonMarkupPct"
+    );
+    bindNumericPair(
+      inputs.southernLinerSellPrice,
+      inputs.southernLinerSellPriceInput,
+      "southernLinerSellPrice"
+    );
+    bindNumericPair(
+      inputs.southernLinerOutOfPocket,
+      inputs.southernLinerOutOfPocketInput,
+      "southernLinerOutOfPocket"
+    );
+    bindNumericPair(
+      inputs.thompsonPrintingCost,
+      inputs.thompsonPrintingCostInput,
+      "thompsonPrintingCost"
+    );
+
+    inputs.transferMode.addEventListener("change", recalc);
+    inputs.driverSelect.addEventListener("change", recalc);
+
+    btnCase.addEventListener("click", () => {
+      stopAutoPilot();
+      inputs.transferMode.value = "full";
+      animateToState(defaultData, 900);
+    });
+
+    btnOptimal.addEventListener("click", () => {
+      stopAutoPilot();
+      inputs.transferMode.value = "variable";
+      const optimalState = {
+        ...defaultData,
+        thompsonMarkupPct: defaultData.recommendedMarkupPct
+      };
+      animateToState(optimalState, 1000, () => {
+        panelInputs.classList.add("highlight");
+        panelAnalysis.classList.add("highlight");
+        setTimeout(() => {
+          panelInputs.classList.remove("highlight");
+          panelAnalysis.classList.remove("highlight");
+        }, 1800);
+      });
+    });
+
+    btnAuto.addEventListener("click", () => {
+      stopAutoPilot();
+      startAutoPilot();
+    });
+
+    btnStop.addEventListener("click", stopAutoPilot);
+
+    btnHighlightCorporate.addEventListener("click", () => {
+      panelAnalysis.classList.add("highlight");
+      panelInputs.classList.remove("highlight");
+      setTimeout(() => panelAnalysis.classList.remove("highlight"), 1800);
+    });
+
+    btnHighlightDivisions.addEventListener("click", () => {
+      panelInputs.classList.add("highlight");
+      setTimeout(() => panelInputs.classList.remove("highlight"), 1800);
+    });
+
+    btnAddComment.addEventListener("click", addNote);
+
+    syncInputsFromState();
+    recalc();
+    loadNotes();
+  </script>
+</body>
+</html>
